@@ -1,0 +1,38 @@
+name: Crear EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar y probar
+        run: mvn -B package
+
+      - name: Crear ejecutable
+        run: >
+          jpackage --type app-image
+          --name Clinica
+          --app-version 1.0
+          --vendor "Rosales Lopez Adriano Fabio"
+          --description "Clinica Veterinaria - Registro de pacientes"
+          --input target
+          --main-jar app.jar
+          --main-class Main
+          --dest dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clinica-exe
+          path: dist/Clinica
+          if-no-files-found: error
